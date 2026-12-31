@@ -95,7 +95,6 @@ export type SiteCopy = {
   footerStatus: string;
   footerPlace: string;
   footerCredit: string;
-  githubSettings: string;
   githubLearn: string;
   githubLess: string;
   githubMore: string;
@@ -193,7 +192,6 @@ export const COPY_FIELDS: { key: keyof SiteCopy; label: string; group: string }[
   { group: 'Footer', key: 'footerStatus', label: 'Status' },
   { group: 'Footer', key: 'footerPlace', label: 'Location' },
   { group: 'Footer', key: 'footerCredit', label: 'Credit line' },
-  { group: 'GitHub', key: 'githubSettings', label: 'Settings label' },
   { group: 'GitHub', key: 'githubLearn', label: 'Learn link' },
   { group: 'GitHub', key: 'githubLess', label: 'Less' },
   { group: 'GitHub', key: 'githubMore', label: 'More' },

@@ -1,10 +1,11 @@
 const express = require('express');
 const crypto = require('crypto');
 const geoip = require('geoip-lite');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const asyncHandler = require('express-async-handler');
 const Visitor = require('../models/Visitor');
 const adminAuth = require('../middleware/adminAuth');
+const { getSecret } = require('../lib/secrets');
 
 const router = express.Router();
 
@@ -17,16 +18,11 @@ const trackVisitLimiter = rateLimit({
 
 const botUserAgentPattern = /bot|crawler|spider|crawling|preview|facebookexternalhit|slackbot|discordbot|twitterbot|linkedinbot|whatsapp|telegrambot|pingdom|uptimerobot|headless|lighthouse/i;
 
-const getClientIp = (req) => {
-  const forwardedFor = req.headers['x-forwarded-for'];
-  const ip = Array.isArray(forwardedFor) ? forwardedFor[0] : forwardedFor?.split(',')[0];
-  return (ip || req.ip || req.socket.remoteAddress || '')
-    .trim()
-    .replace(/^::ffff:/, '');
-};
+// Express works this out from the trusted proxy, so visitors cannot fake it with a header.
+const getClientIp = (req) => (req.ip || '').replace(/^::ffff:/, '');
 
 const hashIp = (ip) => {
-  const salt = process.env.IP_HASH_SALT || '';
+  const salt = getSecret('ip_hash_salt');
   return crypto.createHash('sha256').update(`${salt}:${ip}`).digest('hex');
 };
 
@@ -51,7 +47,7 @@ router.post('/track-visit', trackVisitLimiter, asyncHandler(async (req, res) => 
     country: geo?.country || 'Unknown',
     city: geo?.city || 'Unknown',
     userAgent: userAgent.slice(0, 512),
-    path: sanitizePath(req.body.path),
+    path: sanitizePath(req.body?.path),
   });
 
   res.status(201).json({ tracked: true });

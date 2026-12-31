@@ -1,7 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect } from 'react';
-import { useTheme } from '@/components/ThemeProvider';
+import React, { createContext, useContext } from 'react';
 import { Palette, SiteCopy, SiteSettings } from '@/lib/siteSettings';
 
 const SiteSettingsContext = createContext<SiteSettings | null>(null);
@@ -34,8 +33,9 @@ const hexToRgba = (hex: string, alpha: number) => {
   return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
 };
 
-const applyPalette = (palette: Palette) => {
-  const root = document.documentElement;
+const isColor = (value?: string) => Boolean(value && /^[#\w(),.%\s/-]+$/.test(value));
+
+const paletteCss = (palette: Palette) => {
   const entries: Record<string, string> = {
     '--bg-main': palette.background,
     '--bg-surface': palette.surface,
@@ -50,19 +50,22 @@ const applyPalette = (palette: Palette) => {
     '--accent-glow': hexToRgba(palette.accent, 0.25),
     '--border-active': hexToRgba(palette.accent, 0.5),
   };
-  Object.entries(entries).forEach(([name, color]) => {
-    if (color) root.style.setProperty(name, color);
-  });
+  return Object.entries(entries)
+    .filter(([, color]) => isColor(color))
+    .map(([name, color]) => `${name}:${color}`)
+    .join(';');
 };
 
+// Plain CSS, so the server-rendered page already has the right colors.
 export function SiteAppearance() {
   const settings = useSiteSettings();
-  const { theme } = useTheme();
+  if (!settings) return null;
 
-  useEffect(() => {
-    if (!settings) return;
-    applyPalette(theme === 'light' ? settings.light : settings.colors);
-  }, [settings, theme]);
-
-  return null;
+  return (
+    <style
+      dangerouslySetInnerHTML={{
+        __html: `html:root{${paletteCss(settings.colors)}}html:root[data-theme="light"]{${paletteCss(settings.light)}}`,
+      }}
+    />
+  );
 }

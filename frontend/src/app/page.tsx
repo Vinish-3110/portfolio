@@ -1,93 +1,62 @@
-'use client';
+import type { Metadata } from 'next';
+import HomeClient from '@/components/HomeClient';
+import { loadPortfolio, PortfolioData } from '@/lib/portfolio';
+import { SITE_URL } from '@/lib/seo';
 
-import React, { useState, useEffect } from 'react';
-import dynamic from 'next/dynamic';
-import ScrollProgress from '@/components/common/ScrollProgress';
-import CustomCursor from '@/components/common/CustomCursor';
-import Navbar from '@/components/layout/Navbar';
-import Footer from '@/components/layout/Footer';
-import Hero from '@/components/sections/Hero';
-import About from '@/components/sections/About';
-import Skills from '@/components/sections/Skills';
-import Experience from '@/components/sections/Experience';
-import Projects from '@/components/sections/Projects';
-import Contact from '@/components/sections/Contact';
-import { fetchProfile, Profile } from '@/lib/api';
-import { SiteAppearance, SiteSettingsProvider } from '@/components/SiteSettings';
+export const revalidate = 60;
 
-// Dynamic import with ssr: false for WebGL Three.js canvas
-const HyperspeedLoader = dynamic(
-  () => import('@/components/common/HyperspeedLoader'),
-  { ssr: false }
-);
+const isBuild = process.env.NEXT_PHASE === 'phase-production-build';
 
-export default function Home() {
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [ready, setReady] = useState(false);
-  const [profile, setProfile] = useState<Profile | null>(null);
-
-  useEffect(() => {
-    fetchProfile()
-      .then((data) => setProfile(data))
-      .catch((err) => {
-        console.warn('Profile fetch failed:', err);
-      })
-      .finally(() => setReady(true));
-  }, []);
-
-  if (!ready || !profile?.site_settings) return null;
-
-  return (
-    <SiteSettingsProvider value={profile.site_settings}>
-    <SiteAppearance />
-    <div className="portfolio-app">
-      {/* 3D Hyperspeed Intro WebGL Loader */}
-      {isLoading && (
-        <HyperspeedLoader onComplete={() => setIsLoading(false)} />
-      )}
-
-      {/* Scroll Progress Indicator */}
-      <ScrollProgress />
-
-      {/* Physics-Based Custom Cursor & Lens System */}
-      <CustomCursor />
-
-      {/* Floating Dynamic Navbar */}
-      <Navbar displayName={profile?.display_name} availability={profile?.availability} />
-
-      {/* Main Sections */}
-      <main>
-        <Hero content={{
-          roleBadge: profile?.role_badge,
-          headlineBefore: profile?.headline_before,
-          headlineHighlight: profile?.headline_highlight,
-          headlineAfter: profile?.headline_after,
-          description: profile?.hero_description,
-          engineerName: profile?.engineer_name,
-          discipline: profile?.discipline,
-          experienceLabel: profile?.experience_label,
-          coreFocus: profile?.core_focus,
-        }} />
-        <About
-          heading={profile?.about_heading}
-          paragraphs={profile?.about_paragraphs}
-          stats={profile?.stats}
-        />
-        <Skills />
-        <Experience />
-        <Projects />
-        <Contact
-          email={profile?.email}
-          phone={profile?.phone}
-          github={profile?.github}
-          linkedin={profile?.linkedin}
-        />
-      </main>
-
-      {/* Technical Footer */}
-      <Footer displayName={profile?.display_name} />
-    </div>
-    </SiteSettingsProvider>
-  );
+async function getPortfolio(): Promise<PortfolioData | null> {
+  try {
+    return await loadPortfolio({ next: { revalidate: 60 } });
+  } catch (error) {
+    // On a live server, throwing makes Next.js keep serving the last good page.
+    // During a build there is no such page, so the browser loads the data instead.
+    if (process.env.NODE_ENV === 'production' && !isBuild) throw error;
+    console.warn('Portfolio data was not available:', error);
+    return null;
+  }
 }
 
+export async function generateMetadata(): Promise<Metadata> {
+  const profile = (await getPortfolio())?.profile;
+  const copy = profile?.site_settings?.copy;
+  const title = copy?.seoTitle || profile?.display_name || 'Portfolio';
+  const description = copy?.seoDescription || profile?.hero_description || '';
+  return {
+    title,
+    description,
+    authors: profile?.engineer_name ? [{ name: profile.engineer_name }] : undefined,
+    alternates: { canonical: '/' },
+    openGraph: { title, description, url: '/', type: 'website', locale: 'en_US' },
+    twitter: { card: 'summary_large_image', title, description },
+  };
+}
+
+export default async function Home() {
+  const data = await getPortfolio();
+  const profile = data?.profile;
+  const jsonLd = profile && {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: profile.engineer_name || profile.display_name,
+    url: SITE_URL,
+    jobTitle: 'Web Developer',
+    description: profile.site_settings?.copy?.seoDescription || profile.hero_description,
+    sameAs: [profile.github, profile.linkedin].filter(Boolean),
+    knowsAbout: data.skills.map((skill) => skill.name),
+  };
+
+  return (
+    <>
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+        />
+      )}
+      <HomeClient initialData={data} currentYear={new Date().getFullYear()} />
+    </>
+  );
+}

@@ -3,8 +3,7 @@ import { Outfit, Fira_Code } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
-import Script from "next/script";
-import { SpeedInsights } from "@vercel/speed-insights/next";
+import { SITE_URL } from "@/lib/seo";
 import { GoogleAnalytics } from "@next/third-parties/google";
 
 const outfit = Outfit({
@@ -25,28 +24,14 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export async function generateMetadata(): Promise<Metadata> {
-  try {
-    const base = process.env.NEXT_PUBLIC_API_URL || 'https://api.vinishpurohit.in/api';
-    const response = await fetch(`${base}/profile`, { next: { revalidate: 60 } });
-    if (!response.ok) return { title: 'Portfolio' };
-    const profile = await response.json();
-    const copy = profile.site_settings?.copy || {};
-    return {
-      title: copy.seoTitle || profile.display_name || 'Portfolio',
-      description: copy.seoDescription || profile.hero_description || '',
-      authors: profile.engineer_name ? [{ name: profile.engineer_name }] : undefined,
-      openGraph: {
-        title: copy.seoTitle || profile.display_name || 'Portfolio',
-        description: copy.seoDescription || profile.hero_description || '',
-        type: 'website',
-        locale: 'en_US',
-      },
-    };
-  } catch {
-    return { title: 'Portfolio' };
-  }
-}
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: 'Vinish Purohit',
+};
+
+// Runs before first paint: applies the saved theme and decides whether the intro plays.
+// The intro plays once per browser session, and never for section links or reduced motion.
+const startupScript = `(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t)d.setAttribute('data-theme',t);if(location.pathname==='/'&&!location.hash&&!sessionStorage.getItem('introSeen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.setAttribute('data-intro','')}catch(e){}})()`;
 
 export default function RootLayout({
   children,
@@ -56,16 +41,14 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${outfit.variable} ${firaCode.variable}`} suppressHydrationWarning data-scroll-behavior="smooth">
       <body suppressHydrationWarning>
+        <script dangerouslySetInnerHTML={{ __html: startupScript }} />
+        <noscript>
+          <style>{'main [style*="opacity:0"]{opacity:1!important;transform:none!important}'}</style>
+        </noscript>
         <ThemeProvider>
           {children}
           <AnalyticsTracker />
         </ThemeProvider>
-        <SpeedInsights />
-        <Script
-          src="https://platform.linkedin.com/badges/js/profile.js"
-          strategy="lazyOnload"
-          type="text/javascript"
-        />
       </body>
       {process.env.NEXT_PUBLIC_GA_ID && (
         <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />

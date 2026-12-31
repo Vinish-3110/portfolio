@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Marquee from '@/components/common/Marquee';
-import { fetchSkills, SkillItem } from '@/lib/api';
+import { SkillItem } from '@/lib/api';
 import { useSiteCopy } from '@/components/SiteSettings';
 
-export default function Skills() {
+export default function Skills({ skills }: { skills: SkillItem[] }) {
   const copy = useSiteCopy();
   const skillsCategories = [
     { id: 'all', label: copy.skillsAll },
@@ -16,24 +16,8 @@ export default function Skills() {
     { id: 'devops', label: copy.skillsDevops },
   ];
   const [activeCategory, setActiveCategory] = useState<string>('all');
-  const [skills, setSkills] = useState<SkillItem[]>([]);
-  const [ready, setReady] = useState(false);
 
-  useEffect(() => {
-    fetchSkills()
-      .then((rows) => {
-        setSkills(rows.map((row) => ({
-          name: row.name,
-          level: row.level || '',
-          focus: row.focus || '',
-          category: row.category,
-        })));
-      })
-      .catch(() => setSkills([]))
-      .finally(() => setReady(true));
-  }, []);
-
-  if (!ready || skills.length === 0) return null;
+  if (skills.length === 0) return null;
 
   const filteredSkills = activeCategory === 'all'
     ? skills
@@ -64,6 +48,8 @@ export default function Skills() {
           {skillsCategories.map((cat) => (
             <button
               key={cat.id}
+              type="button"
+              aria-pressed={activeCategory === cat.id}
               onClick={() => setActiveCategory(cat.id)}
               className={`filter-tab ${activeCategory === cat.id ? 'active' : ''}`}
             >

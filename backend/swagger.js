@@ -11,12 +11,7 @@ const options = {
     },
     servers: [
       {
-        url: 'https://portfolio-d559.onrender.com',
-        description: 'Production Server (Render)',
-      },
-      {
-        url: 'http://localhost:5000',
-        description: 'Local Production/Dev Server',
+        url: process.env.PUBLIC_BASE_URL || 'http://localhost:5000',
       },
     ],
   },
@@ -26,19 +21,6 @@ const options = {
 const swaggerSpec = swaggerJSDoc(options);
 
 const setupSwagger = (app) => {
-  // Update the swagger servers dynamically if process.env.RENDER_EXTERNAL_URL is set (from Render auto env vars)
-  if (process.env.RENDER_EXTERNAL_URL) {
-    swaggerSpec.servers.unshift({
-      url: process.env.RENDER_EXTERNAL_URL,
-      description: 'Production Server (Render)',
-    });
-  } else if (process.env.BACKEND_URL) {
-      swaggerSpec.servers.unshift({
-      url: process.env.BACKEND_URL,
-      description: 'Production Server',
-    });
-  }
-
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 };
 

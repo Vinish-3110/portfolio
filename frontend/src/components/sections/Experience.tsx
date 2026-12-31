@@ -1,37 +1,15 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
-import { ExperienceItem, fetchExperiences } from '@/lib/api';
+import { ExperienceItem } from '@/lib/api';
 import { useSiteCopy } from '@/components/SiteSettings';
 
-export default function Experience() {
+export default function Experience({ items }: { items: ExperienceItem[] }) {
   const copy = useSiteCopy();
-  const [items, setItems] = useState<ExperienceItem[]>([]);
-  const [ready, setReady] = useState(false);
 
-  useEffect(() => {
-    fetchExperiences()
-      .then((rows) => {
-        setItems(rows.map((row) => ({
-          id: row._id || row.id || row.role,
-          role: row.role,
-          company: row.company,
-          companyUrl: row.companyUrl,
-          period: row.period || '',
-          type: row.type || '',
-          location: row.location || '',
-          summary: row.summary || '',
-          achievements: row.achievements || [],
-          technologies: row.technologies || [],
-        })));
-      })
-      .catch(() => setItems([]))
-      .finally(() => setReady(true));
-  }, []);
-
-  if (!ready || items.length === 0) return null;
+  if (items.length === 0) return null;
 
   return (
     <section id="experience" className="section-wrapper">
@@ -52,7 +30,7 @@ export default function Experience() {
         <div className="experience-ledger">
           {items.map((exp, index) => (
             <motion.article
-              key={exp.id}
+              key={exp._id || exp.id || exp.role}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-60px' }}
@@ -82,8 +60,8 @@ export default function Experience() {
 
                 <div className="experience-meta">
                   {exp.period && (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#10b981', fontWeight: 600 }}>
-                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10b981', display: 'inline-block', boxShadow: '0 0 8px #10b981' }} />
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: 'var(--accent-success)', fontWeight: 600 }}>
+                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--accent-success)', display: 'inline-block', boxShadow: '0 0 8px var(--accent-success)' }} />
                       {exp.period}
                     </span>
                   )}
@@ -104,9 +82,9 @@ export default function Experience() {
 
               {exp.summary && <p className="experience-summary">{exp.summary}</p>}
 
-              {exp.achievements.length > 0 && (
+              {(exp.achievements || []).length > 0 && (
                 <ul className="experience-achievements-list">
-                  {exp.achievements.map((item, aIdx) => (
+                  {(exp.achievements || []).map((item, aIdx) => (
                     <li key={aIdx} className="experience-achievement-item">
                       {item}
                     </li>
@@ -114,9 +92,9 @@ export default function Experience() {
                 </ul>
               )}
 
-              {exp.technologies.length > 0 && (
+              {(exp.technologies || []).length > 0 && (
                 <div className="experience-tech-tags">
-                  {exp.technologies.map((tech) => (
+                  {(exp.technologies || []).map((tech) => (
                     <span key={tech} className="experience-tag">
                       {tech}
                     </span>

@@ -77,6 +77,11 @@ export const HyperspeedLoader: React.FC<HyperspeedLoaderProps> = ({
     }, 750);
   }, [onComplete]);
 
+  // This screen now covers the page, so the placeholder cover can go.
+  useEffect(() => {
+    document.documentElement.removeAttribute('data-intro');
+  }, []);
+
   // Keyboard shortcut: Escape or Space to skip
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -165,26 +170,19 @@ export const HyperspeedLoader: React.FC<HyperspeedLoaderProps> = ({
       <div className={styles.vignetteOverlay} />
       <div className={styles.gridOverlay} />
 
-      {/* Top Telemetry Header */}
-      {/* <header className={styles.topBar}>
-        <div className={styles.brandPill}>
-          <span className={styles.statusDot} />
-          <span>HYPERDRIVE ACTIVE // VINISH.DEV</span>
-        </div>
-
+      <div className={styles.topBar}>
         <button
           type="button"
           className={styles.skipButton}
-          onClick={e => {
-            e.stopPropagation();
-            triggerExit();
-          }}
+          onMouseDown={e => e.stopPropagation()}
+          onTouchStart={e => e.stopPropagation()}
+          onClick={triggerExit}
           aria-label="Skip introduction animation"
         >
-          <span>Enter Workspace</span>
+          <span>Skip intro</span>
           <span className={styles.skipKey}>ESC</span>
         </button>
-      </header> */}
+      </div>
 
       {/* Central Glassmorphism Telemetry HUD */}
       <div className={styles.hudCard}>
@@ -192,9 +190,9 @@ export const HyperspeedLoader: React.FC<HyperspeedLoaderProps> = ({
           <span>{copy?.loaderBadge}</span>
         </div>
 
-        <h1 className={styles.mainTitle}>
+        <p className={styles.mainTitle}>
           {copy?.loaderTitle}
-        </h1>
+        </p>
 
         <div className={styles.statusLog}>
           <span>{currentStatus}</span>

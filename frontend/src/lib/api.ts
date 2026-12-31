@@ -2,6 +2,20 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.vinishpur
 
 export const apiOrigin = (apiUrl = API_URL) => apiUrl.replace(/\/api\/?$/, '');
 
+// For admin requests. An expired or old token sends the admin back to the login page.
+export const adminFetch = async (url: string, token: string, init: RequestInit = {}) => {
+  const response = await fetch(url, {
+    ...init,
+    headers: { ...init.headers, Authorization: `Bearer ${token}` },
+  });
+  if (response.status === 401) {
+    localStorage.removeItem('adminToken');
+    window.location.assign('/admin/login');
+    throw new Error('Your session has expired. Please sign in again.');
+  }
+  return response;
+};
+
 export type Project = {
   _id?: string;
   id?: string | number;
@@ -63,6 +77,7 @@ export type EnquiryPayload = {
   name: string;
   email: string;
   message: string;
+  website?: string;
 };
 
 export type SiteStat = { value: string; label: string; sub: string };
@@ -116,18 +131,17 @@ export type SkillItem = {
   sortOrder?: number;
 };
 
-export const fetchProjects = async (): Promise<Project[]> => {
-  const response = await fetch(`${API_URL}/projects`);
+export const fetchProjects = async (init?: RequestInit): Promise<Project[]> => {
+  const response = await fetch(`${API_URL}/projects`, init);
   if (!response.ok) throw new Error('Failed to fetch projects');
   return response.json();
 };
 
 export const createProject = async (project: ProjectPayload, token: string): Promise<Project> => {
-  const response = await fetch(`${API_URL}/projects`, {
+  const response = await adminFetch(`${API_URL}/projects`, token, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
     },
     body: JSON.stringify(project),
   });
@@ -143,14 +157,12 @@ export const fetchProject = async (id: string): Promise<Project> => {
 
 export const updateProject = async (id: string, project: Partial<ProjectPayload> | FormData, token: string): Promise<Project> => {
   const isFormData = project instanceof FormData;
-  const headers: Record<string, string> = {
-    'Authorization': `Bearer ${token}`
-  };
+  const headers: Record<string, string> = {};
   if (!isFormData) {
     headers['Content-Type'] = 'application/json';
   }
 
-  const response = await fetch(`${API_URL}/projects/${id}`, {
+  const response = await adminFetch(`${API_URL}/projects/${id}`, token, {
     method: 'PUT',
     headers,
     body: isFormData ? project : JSON.stringify(project),
@@ -160,11 +172,8 @@ export const updateProject = async (id: string, project: Partial<ProjectPayload>
 };
 
 export const deleteProject = async (id: string | number, token: string) => {
-  const response = await fetch(`${API_URL}/projects/${id}`, {
+  const response = await adminFetch(`${API_URL}/projects/${id}`, token, {
     method: 'DELETE',
-    headers: {
-      'Authorization': `Bearer ${token}`
-    },
   });
   if (!response.ok) throw new Error('Failed to delete project');
   return response.json();
@@ -178,7 +187,7 @@ export const loginAdmin = async (credentials: { username: string; password: stri
     },
     body: JSON.stringify(credentials),
   });
-  if (!response.ok) throw new Error('Login failed');
+  if (!response.ok) throw new Error(await readError(response, 'Login failed'));
   return response.json();
 };
 
@@ -191,16 +200,12 @@ export const submitEnquiry = async (enquiry: EnquiryPayload) => {
     },
     body: JSON.stringify(enquiry),
   });
-  if (!response.ok) throw new Error('Failed to submit enquiry');
+  if (!response.ok) throw new Error(await readError(response, ''));
   return response.json();
 };
 
 export const fetchEnquiries = async (token: string): Promise<Enquiry[]> => {
-  const response = await fetch(`${API_URL}/enquiries`, {
-    headers: {
-      'Authorization': `Bearer ${token}`
-    },
-  });
+  const response = await adminFetch(`${API_URL}/enquiries`, token);
   if (!response.ok) throw new Error('Failed to fetch enquiries');
   return response.json();
 };
@@ -215,11 +220,7 @@ export type AnalyticsStats = {
 };
 
 export const fetchAnalyticsStats = async (token: string): Promise<AnalyticsStats> => {
-  const response = await fetch(`${API_URL}/admin/stats`, {
-    headers: {
-      'Authorization': `Bearer ${token}`
-    },
-  });
+  const response = await adminFetch(`${API_URL}/admin/stats`, token);
   if (!response.ok) throw new Error('Failed to fetch analytics stats');
   return response.json();
 };
@@ -240,18 +241,17 @@ export const downloadResume = async () => {
   URL.revokeObjectURL(url);
 };
 
-export const fetchProfile = async (): Promise<Profile> => {
-  const response = await fetch(`${API_URL}/profile`);
+export const fetchProfile = async (init?: RequestInit): Promise<Profile> => {
+  const response = await fetch(`${API_URL}/profile`, init);
   if (!response.ok) throw new Error('Failed to fetch profile');
   return response.json(); // { resume_url: '...', theme_color: '...' }
 };
 
 export const updateProfile = async (data: Profile, token: string) => {
-  const response = await fetch(`${API_URL}/profile`, {
+  const response = await adminFetch(`${API_URL}/profile`, token, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
     },
     body: JSON.stringify(data),
   });
@@ -269,16 +269,16 @@ async function readError(response: Response, fallback: string) {
   return fallback;
 }
 
-export const fetchExperiences = async (): Promise<ExperienceItem[]> => {
-  const response = await fetch(`${API_URL}/experience`);
+export const fetchExperiences = async (init?: RequestInit): Promise<ExperienceItem[]> => {
+  const response = await fetch(`${API_URL}/experience`, init);
   if (!response.ok) throw new Error('Failed to fetch experience');
   return response.json();
 };
 
 export const saveExperience = async (item: Partial<ExperienceItem>, token: string, id?: string) => {
-  const response = await fetch(`${API_URL}/experience${id ? `/${id}` : ''}`, {
+  const response = await adminFetch(`${API_URL}/experience${id ? `/${id}` : ''}`, token, {
     method: id ? 'PUT' : 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(item),
   });
   if (!response.ok) throw new Error(await readError(response, 'Failed to save experience'));
@@ -286,24 +286,23 @@ export const saveExperience = async (item: Partial<ExperienceItem>, token: strin
 };
 
 export const deleteExperience = async (id: string, token: string) => {
-  const response = await fetch(`${API_URL}/experience/${id}`, {
+  const response = await adminFetch(`${API_URL}/experience/${id}`, token, {
     method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) throw new Error('Failed to delete experience');
   return response.json();
 };
 
-export const fetchSkills = async (): Promise<SkillItem[]> => {
-  const response = await fetch(`${API_URL}/skills`);
+export const fetchSkills = async (init?: RequestInit): Promise<SkillItem[]> => {
+  const response = await fetch(`${API_URL}/skills`, init);
   if (!response.ok) throw new Error('Failed to fetch skills');
   return response.json();
 };
 
 export const saveSkill = async (item: Partial<SkillItem>, token: string, id?: string) => {
-  const response = await fetch(`${API_URL}/skills${id ? `/${id}` : ''}`, {
+  const response = await adminFetch(`${API_URL}/skills${id ? `/${id}` : ''}`, token, {
     method: id ? 'PUT' : 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(item),
   });
   if (!response.ok) throw new Error(await readError(response, 'Failed to save skill'));
@@ -311,32 +310,30 @@ export const saveSkill = async (item: Partial<SkillItem>, token: string, id?: st
 };
 
 export const deleteSkill = async (id: string, token: string) => {
-  const response = await fetch(`${API_URL}/skills/${id}`, {
+  const response = await adminFetch(`${API_URL}/skills/${id}`, token, {
     method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) throw new Error('Failed to delete skill');
   return response.json();
 };
 
 export const deleteEnquiry = async (id: string, token: string) => {
-  const response = await fetch(`${API_URL}/enquiries/${id}`, {
+  const response = await adminFetch(`${API_URL}/enquiries/${id}`, token, {
     method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) throw new Error('Failed to delete enquiry');
   return response.json();
 };
 
-export const uploadFile = async (file: File) => {
+export const uploadFile = async (file: File, token: string) => {
   const formData = new FormData();
   formData.append('file', file);
   
-  const response = await fetch(`${API_URL}/upload`, {
+  const response = await adminFetch(`${API_URL}/upload`, token, {
     method: 'POST',
     body: formData,
   });
-  if (!response.ok) throw new Error('Failed to upload file');
+  if (!response.ok) throw new Error(await readError(response, 'Failed to upload file'));
   const data = await response.json();
   if (typeof data.url === 'string' && /^https?:\/\//i.test(data.url)) return data.url;
   const path = typeof data.url === 'string' && data.url.startsWith('/') ? data.url : `/${data.url || ''}`;

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Terminal, ArrowDown, Activity } from 'lucide-react';
 import MagneticButton from '@/components/common/MagneticButton';
-import { fetchSkills } from '@/lib/api';
+import { API_URL } from '@/lib/api';
 import { useSiteCopy } from '@/components/SiteSettings';
 
 export type HeroContent = {
@@ -19,23 +19,26 @@ export type HeroContent = {
   coreFocus?: string;
 };
 
-export default function Hero({ content }: { content?: HeroContent }) {
+// Two requests, because the first one also pays for opening the connection.
+const measurePing = async () => {
+  const url = `${API_URL}/health`;
+  await fetch(url, { cache: 'no-store' });
+  const start = performance.now();
+  const response = await fetch(url, { cache: 'no-store' });
+  if (!response.ok) throw new Error('Health check failed');
+  return Math.round(performance.now() - start);
+};
+
+export default function Hero({ content, techs }: { content?: HeroContent; techs: string[] }) {
   const copy = useSiteCopy();
-  const [latency, setLatency] = useState(24);
-  const [techs, setTechs] = useState<string[]>([]);
+  const [latency, setLatency] = useState<number | null>(null);
 
   useEffect(() => {
-    // Subtle realistic ping jitter for developer immersion
-    const interval = setInterval(() => {
-      setLatency(Math.floor(20 + Math.random() * 12));
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    fetchSkills()
-      .then((rows) => setTechs(rows.map((row) => row.name).filter(Boolean)))
-      .catch(() => setTechs([]));
+    let cancelled = false;
+    measurePing()
+      .then((value) => { if (!cancelled) setLatency(value); })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
   }, []);
 
   return (
@@ -137,7 +140,7 @@ export default function Hero({ content }: { content?: HeroContent }) {
                 <span className="telemetry-label">{"//"} {copy.telemetryPing}</span>
                 <span className="telemetry-val" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
                   <Activity size={12} style={{ color: 'var(--accent-success)' }} />
-                  {latency}ms ({copy.telemetryOptimal})
+                  {latency === null ? '—' : `${latency}ms${latency < 150 ? ` (${copy.telemetryOptimal})` : ''}`}
                 </span>
               </div>
               {content?.coreFocus && (

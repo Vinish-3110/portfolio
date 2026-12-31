@@ -2,9 +2,8 @@ const express = require('express');
 const router = express.Router();
 const Profile = require('../models/Profile');
 const asyncHandler = require('express-async-handler');
-const fs = require('fs');
-const path = require('path');
 const adminAuth = require('../middleware/adminAuth');
+const { deleteUpload } = require('../lib/imageUpload');
 const { mergeSiteSettings, presentProfile, publicAssetUrl } = require('../siteDefaults');
 
 const CONTENT_FIELDS = [
@@ -15,12 +14,6 @@ const CONTENT_FIELDS = [
 ];
 
 const resumePublicUrl = () => publicAssetUrl('/api/profile/resume');
-
-const isResumeFile = (file) => {
-  const name = (file?.originalname || '').toLowerCase();
-  const type = (file?.mimetype || '').toLowerCase();
-  return type === 'application/pdf' || name.endsWith('.pdf');
-};
 
 const resumeBytes = (value) => {
   if (!value) return Buffer.alloc(0);
@@ -37,20 +30,6 @@ const storeResume = async (req, file) => {
   profile.resume_mimetype = 'application/pdf';
   profile.resume_url = resumePublicUrl();
   return Profile.save(profile);
-};
-
-const deleteOldFile = (fileUrl) => {
-  if (fileUrl && fileUrl.includes('/uploads/')) {
-    try {
-      const filename = fileUrl.split('/uploads/')[1];
-      const filePath = path.join(__dirname, '../uploads', filename);
-      if (fs.existsSync(filePath)) {
-        fs.unlinkSync(filePath);
-      }
-    } catch (err) {
-      console.error('Failed to delete old file:', err);
-    }
-  }
 };
 
 // @desc    Download the resume stored in Postgres
@@ -93,7 +72,7 @@ router.put('/', adminAuth, asyncHandler(async (req, res) => {
 
   if (resume_url !== undefined && resume_url !== profile.resume_url) {
     if (profile.resume_url) {
-      deleteOldFile(profile.resume_url);
+      deleteUpload(profile.resume_url);
     }
     profile.resume_url = resume_url;
   }
@@ -129,4 +108,3 @@ router.put('/', adminAuth, asyncHandler(async (req, res) => {
 
 module.exports = router;
 module.exports.storeResume = storeResume;
-module.exports.isResumeFile = isResumeFile;

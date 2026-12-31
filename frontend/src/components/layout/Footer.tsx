@@ -5,7 +5,7 @@ import { ArrowUp } from 'lucide-react';
 import MagneticButton from '@/components/common/MagneticButton';
 import { useSiteCopy } from '@/components/SiteSettings';
 
-export default function Footer({ displayName = '' }: { displayName?: string }) {
+export default function Footer({ displayName = '', currentYear }: { displayName?: string; currentYear: number }) {
   const copy = useSiteCopy();
   const [time, setTime] = useState<string>('');
 
@@ -50,7 +50,7 @@ export default function Footer({ displayName = '' }: { displayName?: string }) {
         {/* Right: Back to Top & Copyright */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-            © {new Date().getFullYear()} {displayName}
+            © {currentYear} {displayName}
           </span>
           <MagneticButton
             as="button"

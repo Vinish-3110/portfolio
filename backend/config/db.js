@@ -95,6 +95,11 @@ CREATE TABLE IF NOT EXISTS visitors (
 CREATE INDEX IF NOT EXISTS visitors_created_at_idx ON visitors (created_at DESC);
 CREATE INDEX IF NOT EXISTS visitors_hashed_ip_created_at_idx ON visitors (hashed_ip, created_at DESC);
 
+CREATE TABLE IF NOT EXISTS app_secrets (
+  name TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS profiles (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   resume_url TEXT,

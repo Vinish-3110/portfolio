@@ -12,10 +12,15 @@ interface RawContributionDay {
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const yearParam = searchParams.get('year') || '2026';
+  const currentYear = String(new Date().getFullYear());
+  const yearParam = searchParams.get('year') || currentYear;
+  if (!/^20\d{2}$/.test(yearParam) || yearParam > currentYear) {
+    return NextResponse.json({ error: 'Invalid year' }, { status: 400 });
+  }
 
-  // Map 2026 to "last" for rolling last-year 52-week calendar, or specific year
-  const apiYear = yearParam === '2026' ? 'last' : yearParam;
+  // The current year shows a rolling last-12-months calendar, like GitHub does.
+  const isCurrentYear = yearParam === currentYear;
+  const apiYear = isCurrentYear ? 'last' : yearParam;
 
   try {
     const res = await fetch(
@@ -64,7 +69,6 @@ export async function GET(request: NextRequest) {
     }
 
     // Determine month label positions
-    const monthNames = ['Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
     const standardMonths = [
       'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
@@ -77,16 +81,21 @@ export async function GET(request: NextRequest) {
       if (validDay) {
         const [, mStr] = validDay.date.split('-').map(Number);
         const mIndex = mStr - 1;
-        // Avoid adding a duplicate trailing month label if within 3 weeks of the end
-        if (mIndex !== lastMonth && wIdx < 50) {
+        if (mIndex !== lastMonth) {
           months.push({ name: standardMonths[mIndex], weekIndex: wIdx });
           lastMonth = mIndex;
         }
       }
     });
 
+    // A label needs about three columns, so skip a month that has less room than that.
+    const visibleMonths = months.filter((month, index) => {
+      const nextStart = months[index + 1]?.weekIndex ?? weeks.length;
+      return nextStart - month.weekIndex >= 3;
+    });
+
     const totalText =
-      yearParam === '2026'
+      isCurrentYear
         ? `${totalCount.toLocaleString()} contributions in the last year`
         : `${totalCount.toLocaleString()} contributions in ${yearParam}`;
 
@@ -94,7 +103,7 @@ export async function GET(request: NextRequest) {
       year: yearParam,
       totalContributions: totalText,
       title: totalText,
-      months,
+      months: visibleMonths,
       weeks,
       username: GITHUB_USERNAME,
     });

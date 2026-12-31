@@ -27,7 +27,7 @@ import {
   AlertCircle,
   BarChart3,
 } from 'lucide-react';
-import { API_URL, AnalyticsStats, fetchAnalyticsStats } from '@/lib/api';
+import { API_URL, adminFetch, AnalyticsStats, fetchAnalyticsStats } from '@/lib/api';
 import './analytics.css';
 
 const emptyStats: AnalyticsStats = {
@@ -100,9 +100,7 @@ export default function AdminAnalyticsPage() {
     if (!token) return;
 
     try {
-      const response = await fetch(`${API_URL}/admin/stats/export.csv`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const response = await adminFetch(`${API_URL}/admin/stats/export.csv`, token);
       if (!response.ok) throw new Error('Failed export');
 
       const blob = await response.blob();

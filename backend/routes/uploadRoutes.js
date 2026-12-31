@@ -1,43 +1,28 @@
 const express = require('express');
-const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
 const asyncHandler = require('express-async-handler');
-const { storeResume, isResumeFile } = require('./profileRoutes');
+const adminAuth = require('../middleware/adminAuth');
+const { receiveFile, saveImage, isPdf } = require('../lib/imageUpload');
+const { storeResume } = require('./profileRoutes');
 
 const router = express.Router();
-const uploadsDir = path.join(__dirname, '../uploads');
 
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 12 * 1024 * 1024 },
-}).single('file');
-
-const handleUpload = (req, res, next) => {
-  upload(req, res, (err) => {
-    if (!err) return next();
-    const message = err.code === 'LIMIT_FILE_SIZE'
-      ? 'File must be under 12 MB'
-      : err.message;
-    return res.status(400).json({ message });
-  });
-};
-
-router.post('/', handleUpload, asyncHandler(async (req, res) => {
+// @access  Admin
+router.post('/', adminAuth, receiveFile('file'), asyncHandler(async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ message: 'No file uploaded' });
   }
 
-  if (isResumeFile(req.file)) {
+  if (isPdf(req.file.buffer)) {
     const profile = await storeResume(req, req.file);
     const storedPath = profile.resume_url.replace(/^https?:\/\/[^/]+/, '');
     return res.json({ url: storedPath, stored: 'database' });
   }
 
-  fs.mkdirSync(uploadsDir, { recursive: true });
-  const filename = `file-${Date.now()}${path.extname(req.file.originalname)}`;
-  fs.writeFileSync(path.join(uploadsDir, filename), req.file.buffer);
-  res.json({ url: `/uploads/${filename}`, stored: 'disk' });
+  const url = saveImage(req.file.buffer);
+  if (!url) {
+    return res.status(400).json({ message: 'Only PDF, JPG, PNG, GIF, WebP and AVIF files are allowed' });
+  }
+  res.json({ url, stored: 'disk' });
 }));
 
 module.exports = router;

@@ -1563,7 +1563,14 @@ const Hyperspeed: React.FC<HyperspeedProps> = ({
       mergedOptions.distortion = distortions[mergedOptions.distortion] || distortions.turbulentDistortion;
     }
 
-    const myApp = new App(container, mergedOptions);
+    let myApp: App;
+    try {
+      myApp = new App(container, mergedOptions);
+    } catch (error) {
+      // Without WebGL the intro still runs, just without the animation.
+      console.warn('Intro animation is not available:', error);
+      return;
+    }
     appRef.current = myApp;
     myApp.loadAssets().then(() => {
       if (appRef.current === myApp && !myApp.disposed) {

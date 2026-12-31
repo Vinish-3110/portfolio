@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import ProjectCard from './ProjectCard';
 import ProjectModal from './ProjectModal';
 import GithubContributions from './GithubContributions';
-import { fetchProjects, Project, ProjectView } from '@/lib/api';
+import { Project, ProjectView } from '@/lib/api';
 import { useSiteCopy } from '@/components/SiteSettings';
 
 function toProjectView(project: Project, index: number): ProjectView {
@@ -28,22 +28,15 @@ function toProjectView(project: Project, index: number): ProjectView {
   };
 }
 
-export default function Projects() {
+export default function Projects({ projects, currentYear }: { projects: Project[]; currentYear: number }) {
   const copy = useSiteCopy();
-  const [projectsList, setProjectsList] = useState<ProjectView[]>([]);
-  const [ready, setReady] = useState(false);
+  const projectsList = useMemo(() => projects.map(toProjectView), [projects]);
   const [selectedProject, setSelectedProject] = useState<ProjectView | null>(null);
-
-  useEffect(() => {
-    fetchProjects()
-      .then((apiProjects) => setProjectsList(apiProjects.map(toProjectView)))
-      .catch(() => setProjectsList([]))
-      .finally(() => setReady(true));
-  }, []);
+  const closeProject = useCallback(() => setSelectedProject(null), []);
 
   return (
     <>
-      {ready && projectsList.length > 0 && (
+      {projectsList.length > 0 && (
         <section id="work" className="section-wrapper">
           <div className="container">
             <div className="section-header-block">
@@ -73,11 +66,11 @@ export default function Projects() {
 
           <ProjectModal
             project={selectedProject}
-            onClose={() => setSelectedProject(null)}
+            onClose={closeProject}
           />
         </section>
       )}
-      <GithubContributions />
+      <GithubContributions currentYear={currentYear} />
     </>
   );
 }

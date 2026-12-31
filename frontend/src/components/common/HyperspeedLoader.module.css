@@ -63,7 +63,7 @@
   left: 2rem;
   right: 2rem;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   z-index: 10;
 }
@@ -296,7 +296,7 @@
   font-family: var(--font-mono, monospace);
   font-size: 0.75rem;
   letter-spacing: 0.1em;
-  color: #64748b;
+  color: #8290a6;
   text-transform: uppercase;
   background: rgba(15, 17, 24, 0.6);
   backdrop-filter: blur(8px);

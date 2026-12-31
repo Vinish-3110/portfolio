@@ -128,7 +128,7 @@ export default function AdminDashboard() {
 
       let imageUrl = '';
       if (projectImage) {
-        imageUrl = await uploadFile(projectImage);
+        imageUrl = await uploadFile(projectImage, token);
       }
 
       const newProject = {
@@ -153,8 +153,8 @@ export default function AdminDashboard() {
       setProjectImage(null);
       setImagePreview(null);
       loadData(token);
-    } catch {
-      setError('Failed to create project. Please verify inputs and backend connection.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create project.');
     } finally {
       setSubmittingProject(false);
     }
@@ -186,7 +186,7 @@ export default function AdminDashboard() {
 
       let uploadedResumeUrl = resumeUrl;
       if (newResumeFile) {
-        await uploadFile(newResumeFile);
+        await uploadFile(newResumeFile, token);
         uploadedResumeUrl = `${API_URL}/profile/resume`;
       }
 
@@ -204,8 +204,8 @@ export default function AdminDashboard() {
       
       document.documentElement.style.setProperty('--primary', newThemeColor);
       document.documentElement.style.setProperty('--primary-op', newThemeColor + '1A');
-    } catch {
-      setError('Failed to update attributes.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update attributes.');
     } finally {
       setUpdatingProfileState(false);
     }

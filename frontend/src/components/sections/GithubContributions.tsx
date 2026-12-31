@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
 import {
   contributionColors,
   formatContributionDate,
@@ -11,9 +10,9 @@ import {
 } from '@/data/githubContributionsData';
 import { useSiteCopy } from '@/components/SiteSettings';
 
-export default function GithubContributions() {
+export default function GithubContributions({ currentYear }: { currentYear: number }) {
   const copy = useSiteCopy();
-  const [selectedYear, setSelectedYear] = useState<'2026' | '2025' | '2024'>('2026');
+  const [selectedYear, setSelectedYear] = useState(String(currentYear));
   const [liveYearData, setLiveYearData] = useState<Record<string, YearContributionData>>({});
   const [hoveredDay, setHoveredDay] = useState<{
     day: ContributionDay;
@@ -42,7 +41,7 @@ export default function GithubContributions() {
   }, [selectedYear]);
 
   const activeData = liveYearData[selectedYear];
-  const years: ('2026' | '2025' | '2024')[] = ['2026', '2025', '2024'];
+  const years = [currentYear, currentYear - 1, currentYear - 2].map(String);
 
   const handleCellMouseEnter = (
     e: React.MouseEvent<HTMLDivElement>,
@@ -72,12 +71,6 @@ export default function GithubContributions() {
               {activeData?.totalContributions}
             </h3>
 
-            <div className="github-header-controls">
-              <div className="github-settings-pill">
-                <span>{copy.githubSettings}</span>
-                <ChevronDown size={12} />
-              </div>
-            </div>
           </div>
 
           {/* Inner GitHub Slate Box */}
@@ -190,6 +183,8 @@ export default function GithubContributions() {
           {years.map((year) => (
             <button
               key={year}
+              type="button"
+              aria-pressed={selectedYear === year}
               onClick={() => setSelectedYear(year)}
               className={`github-year-btn ${
                 selectedYear === year ? 'active' : ''

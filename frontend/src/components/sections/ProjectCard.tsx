@@ -4,7 +4,8 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ExternalLink, Sparkles } from 'lucide-react';
 import { GithubIcon } from '@/components/common/Icons';
-import { projectMediaUrl, ProjectView } from '@/lib/api';
+import { ProjectView } from '@/lib/api';
+import ProjectImage from '@/components/common/ProjectImage';
 import MagneticButton from '@/components/common/MagneticButton';
 import { trackProjectView } from '@/lib/analytics';
 import { useSiteCopy } from '@/components/SiteSettings';
@@ -40,11 +41,11 @@ export default function ProjectCard({ project, index, onOpenModal }: ProjectCard
         data-lens-text="EXPLORE ↗"
       >
         {project.image && (
-          <img
-            src={projectMediaUrl(project.image)}
+          <ProjectImage
+            src={project.image}
             alt={project.title}
+            sizes="(max-width: 1240px) 100vw, 620px"
             className="project-preview-img"
-            loading="lazy"
           />
         )}
       </div>
@@ -52,7 +53,7 @@ export default function ProjectCard({ project, index, onOpenModal }: ProjectCard
       {/* Project Information */}
       <div className="project-info-wrap">
         <span className="project-index-label">
-          {copy.projectLabel} // 0{index + 1}
+          {copy.projectLabel} {'//'} {String(index + 1).padStart(2, '0')}
         </span>
 
         <h3 className="project-heading">{project.title}</h3>
@@ -77,6 +78,7 @@ export default function ProjectCard({ project, index, onOpenModal }: ProjectCard
           <MagneticButton
             as="button"
             onClick={handleOpen}
+            aria-label={`${copy.projectCaseStudy}: ${project.title}`}
             className="btn btn-primary btn-sm"
           >
             <span>{copy.projectCaseStudy}</span>

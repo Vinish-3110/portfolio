@@ -2,38 +2,8 @@ const express = require('express');
 const router = express.Router();
 const Project = require('../models/Project');
 const asyncHandler = require('express-async-handler');
-const fs = require('fs');
-const path = require('path');
-const multer = require('multer');
 const adminAuth = require('../middleware/adminAuth');
-
-const uploadsDir = path.join(__dirname, '../uploads');
-
-const storage = multer.diskStorage({
-  destination(req, file, cb) {
-    fs.mkdirSync(uploadsDir, { recursive: true });
-    cb(null, uploadsDir);
-  },
-  filename(req, file, cb) {
-    cb(null, `${file.fieldname}-${Date.now()}${path.extname(file.originalname)}`);
-  },
-});
-const upload = multer({ storage });
-
-// Helper to delete an image file by URL
-const deleteOldImage = (imageUrl) => {
-  if (imageUrl && imageUrl.includes('/uploads/')) {
-    try {
-      const filename = imageUrl.split('/uploads/')[1];
-      const filePath = path.join(__dirname, '../uploads', filename);
-      if (fs.existsSync(filePath)) {
-        fs.unlinkSync(filePath);
-      }
-    } catch (err) {
-      console.error('Failed to delete old image file:', err);
-    }
-  }
-};
+const { receiveFile, saveImage, deleteUpload } = require('../lib/imageUpload');
 
 // @desc    Get all projects
 // @route   GET /api/projects
@@ -63,7 +33,7 @@ router.post('/', adminAuth, asyncHandler(async (req, res) => {
 router.delete('/:id', adminAuth, asyncHandler(async (req, res) => {
   const project = await Project.remove(req.params.id);
   if (project) {
-    if (project.image) deleteOldImage(project.image);
+    if (project.image) deleteUpload(project.image);
     res.json({ message: 'Project removed' });
   } else {
     res.status(404).json({ message: 'Project not found' });
@@ -83,7 +53,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
 
 // @desc    Update a project
 // @route   PUT /api/projects/:id
-router.put('/:id', adminAuth, upload.single('image'), asyncHandler(async (req, res) => {
+router.put('/:id', adminAuth, receiveFile('image'), asyncHandler(async (req, res) => {
   const { title, description, techs, live_link, github_link, show_github, is_featured } = req.body;
   const project = await Project.findById(req.params.id);
 
@@ -101,8 +71,10 @@ router.put('/:id', adminAuth, upload.single('image'), asyncHandler(async (req, r
   if (is_featured !== undefined) patch.isFeatured = is_featured === 'true' || is_featured === true;
 
   if (req.file) {
-    if (project.image) deleteOldImage(project.image);
-    patch.image = `/uploads/${req.file.filename}`;
+    const image = saveImage(req.file.buffer);
+    if (!image) return res.status(400).json({ message: 'Only JPG, PNG, GIF, WebP and AVIF images are allowed' });
+    if (project.image) deleteUpload(project.image);
+    patch.image = image;
   }
 
   res.json(await Project.update(req.params.id, patch));

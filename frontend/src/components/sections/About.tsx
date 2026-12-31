@@ -68,7 +68,7 @@ export default function About({
                 <FileDown size={16} />
               </MagneticButton>
               {resumeMessage && (
-                <span style={{ alignSelf: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                <span role="status" style={{ alignSelf: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
                   {resumeMessage}
                 </span>
               )}

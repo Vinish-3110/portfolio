@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ExternalLink } from 'lucide-react';
 import { GithubIcon } from '@/components/common/Icons';
-import { projectMediaUrl, ProjectView } from '@/lib/api';
+import { ProjectView } from '@/lib/api';
+import ProjectImage from '@/components/common/ProjectImage';
 import MagneticButton from '@/components/common/MagneticButton';
 import { useSiteCopy } from '@/components/SiteSettings';
 
@@ -14,35 +15,57 @@ interface ProjectModalProps {
 }
 
 export default function ProjectModal({ project, onClose }: ProjectModalProps) {
-  // Prevent body scroll when modal is open
-  useEffect(() => {
-    if (project) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'auto';
-    }
-    return () => {
-      document.body.style.overflow = 'auto';
-    };
-  }, [project]);
+  const copy = useSiteCopy();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const isOpen = Boolean(project);
 
-  // Keyboard escape key listener
+  // While open: lock page scroll, keep keyboard focus inside, and close on Escape.
+  // Afterwards focus returns to whatever opened the dialog.
   useEffect(() => {
+    if (!isOpen) return;
+    const opener = document.activeElement as HTMLElement | null;
+    document.body.style.overflow = 'hidden';
+    dialogRef.current?.focus();
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key !== 'Tab' || !dialogRef.current) return;
+      const items = dialogRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])');
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      const outside = !dialogRef.current.contains(active) || active === dialogRef.current;
+      if (e.shiftKey && (outside || active === first)) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && (outside || active === last)) {
+        e.preventDefault();
+        first?.focus();
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = '';
+      opener?.focus({ preventScroll: true });
+    };
+  }, [isOpen, onClose]);
 
-  const copy = useSiteCopy();
   if (!project) return null;
 
   return (
     <AnimatePresence>
       <div className="modal-backdrop" onClick={onClose}>
         <motion.div
+          ref={dialogRef}
           className="modal-surface"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="project-dialog-title"
+          tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
           initial={{ opacity: 0, scale: 0.95, y: 30 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -51,6 +74,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
         >
           {/* Close Button */}
           <button
+            type="button"
             onClick={onClose}
             className="modal-close-btn"
             aria-label="Close project details"
@@ -61,9 +85,10 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
           {/* Header Image */}
           {project.image && (
             <div className="modal-header-hero">
-              <img
-                src={projectMediaUrl(project.image)}
+              <ProjectImage
+                src={project.image}
                 alt={project.title}
+                sizes="(max-width: 860px) 100vw, 860px"
                 className="modal-header-img"
               />
             </div>
@@ -71,7 +96,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
 
           {/* Modal Content */}
           <div className="modal-body">
-            <h2 className="modal-title">{project.title}</h2>
+            <h2 id="project-dialog-title" className="modal-title">{project.title}</h2>
             {project.description[0] && <p className="modal-subtitle">{project.description[0]}</p>}
 
             {/* Quick CTAs */}

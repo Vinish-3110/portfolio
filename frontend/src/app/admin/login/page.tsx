@@ -25,8 +25,8 @@ export default function AdminLoginPage() {
       const data = await loginAdmin({ username, password });
       localStorage.setItem('adminToken', data.token);
       router.push('/admin');
-    } catch {
-      setError('Authentication failed. Please verify your admin credentials.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Authentication failed. Please verify your admin credentials.');
     } finally {
       setLoading(false);
     }

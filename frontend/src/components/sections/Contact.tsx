@@ -23,20 +23,35 @@ export default function Contact({
     name: '',
     email: '',
     message: '',
+    website: '',
   });
   const [status, setStatus] = useState<{ type: string; message: string }>({ type: '', message: '' });
   const copy = useSiteCopy();
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [resumeMessage, setResumeMessage] = useState('');
 
   const emailAddress = email || '';
   const phoneNumber = phone || '';
   const githubUrl = github || '';
   const linkedinUrl = linkedin || '';
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(emailAddress);
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2500);
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(emailAddress);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2500);
+    } catch {
+      window.location.href = `mailto:${emailAddress}`;
+    }
+  };
+
+  const handleResumeDownload = async () => {
+    setResumeMessage('');
+    try {
+      await downloadResume();
+    } catch {
+      setResumeMessage('Resume is not available right now.');
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -53,12 +68,13 @@ export default function Contact({
         type: 'success',
         message: copy.contactSuccess || '',
       });
-      setFormData({ name: '', email: '', message: '' });
+      setFormData({ name: '', email: '', message: '', website: '' });
       setTimeout(() => setStatus({ type: '', message: '' }), 6000);
-    } catch {
+    } catch (error) {
       setStatus({
         type: 'error',
-        message: copy.contactError || '',
+        // A TypeError means the request never reached the server.
+        message: (error instanceof Error && !(error instanceof TypeError) && error.message) || copy.contactError || '',
       });
     }
   };
@@ -88,9 +104,11 @@ export default function Contact({
 
             {/* 1-Click Clipboard Email Row */}
             {emailAddress && (
-              <div
+              <button
+                type="button"
                 className="contact-quick-copy"
                 onClick={handleCopyEmail}
+                aria-label={`Copy email address ${emailAddress}`}
                 title="Click to copy email address"
                 data-cursor="hover"
               >
@@ -107,7 +125,7 @@ export default function Contact({
                     </span>
                   )}
                 </span>
-              </div>
+              </button>
             )}
 
             {/* Social & Contact Channels */}
@@ -154,18 +172,32 @@ export default function Contact({
               <MagneticButton
                 as="button"
                 type="button"
-                onClick={() => downloadResume().catch(() => undefined)}
+                onClick={handleResumeDownload}
                 className="btn btn-secondary btn-sm"
               >
                 <Sparkles size={15} />
                 <span>{copy.contactResume}</span>
               </MagneticButton>
             </div>
+            <p role="status" style={{ marginTop: '0.75rem', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+              {resumeMessage}
+            </p>
           </div>
 
           {/* Right Column: Sleek Form */}
           <div className="contact-form-panel">
             <form onSubmit={handleSubmit} className="form-group-stack">
+              {/* Spam trap: people never see this field, but bots fill it in. */}
+              <input
+                type="text"
+                name="website"
+                value={formData.website}
+                onChange={handleChange}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="form-trap"
+              />
               <div className="form-input-box">
                 <label className="form-label" htmlFor="name">
                   {copy.contactName}
@@ -178,6 +210,8 @@ export default function Contact({
                   onChange={handleChange}
                   placeholder={copy.contactNamePlaceholder}
                   required
+                  maxLength={100}
+                  autoComplete="name"
                   className="form-control"
                 />
               </div>
@@ -194,6 +228,8 @@ export default function Contact({
                   onChange={handleChange}
                   placeholder={copy.contactEmailPlaceholder}
                   required
+                  maxLength={254}
+                  autoComplete="email"
                   className="form-control"
                 />
               </div>
@@ -209,6 +245,7 @@ export default function Contact({
                   onChange={handleChange}
                   placeholder={copy.contactMessagePlaceholder}
                   required
+                  maxLength={5000}
                   className="form-control"
                 />
               </div>
@@ -226,6 +263,7 @@ export default function Contact({
               <AnimatePresence>
                 {status.message && (
                   <motion.div
+                    role={status.type === 'error' ? 'alert' : 'status'}
                     initial={{ opacity: 0, y: 5 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
