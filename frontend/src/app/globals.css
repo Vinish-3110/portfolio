@@ -4,28 +4,28 @@
    ========================================================================== */
 
 :root {
-  /* Color Palette - Dark Obsidian Base */
-  --bg-main: #08090d;
-  --bg-surface: #0f1118;
-  --bg-surface-elevated: #161924;
-  --bg-surface-glass: rgba(15, 17, 24, 0.75);
+  /* Color Palette - Deep Navy Base */
+  --bg-main: #0b1524;
+  --bg-surface: #122036;
+  --bg-surface-elevated: #1a2c47;
+  --bg-surface-glass: color-mix(in srgb, var(--bg-main) 82%, transparent);
   
   /* Text & Contrast */
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #8290a6;
-  --text-accent: #818cf8;
+  --text-primary: #f1f6fc;
+  --text-secondary: #a9bbd1;
+  --text-muted: #8a9fb9;
+  --text-accent: #7cc4ff;
 
   /* Brand / Accent */
-  --accent-primary: #6366f1;
-  --accent-glow: rgba(99, 102, 241, 0.25);
-  --accent-secondary: #06b6d4;
-  --accent-success: #10b981;
+  --accent-primary: #3b82f6;
+  --accent-glow: rgba(59, 130, 246, 0.25);
+  --accent-secondary: #2dd4bf;
+  --accent-success: #34d399;
   
   /* Borders & Dividers */
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-medium: rgba(255, 255, 255, 0.16);
-  --border-active: rgba(99, 102, 241, 0.5);
+  --border-subtle: rgba(160, 196, 240, 0.13);
+  --border-medium: rgba(160, 196, 240, 0.24);
+  --border-active: rgba(59, 130, 246, 0.5);
 
   /* Layout & Sizing */
   --max-width: 1240px;
@@ -94,6 +94,7 @@ html {
   max-width: 100%;
   overflow-x: hidden;
   overflow-x: clip;
+  transition: background-color var(--duration-normal) var(--ease-out);
 }
 
 body {
@@ -104,8 +105,8 @@ body {
   overflow-x: clip;
   position: relative;
   line-height: 1.6;
-  background-color: var(--bg-main);
-  transition: background-color var(--duration-normal) var(--ease-out), color var(--duration-normal) var(--ease-out);
+  /* No background here: html has it, and the network backdrop sits between the two. */
+  transition: color var(--duration-normal) var(--ease-out);
 }
 
 .portfolio-app {
@@ -778,6 +779,147 @@ section[id] {
   background-color: var(--bg-surface-elevated);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
+}
+
+/* Pipeline strip: each step lights up in turn, like a running deploy */
+.hero-pipeline {
+  --cycle: 7.5s;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) auto;
+  margin-top: 3.5rem;
+}
+
+.pipeline-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-right: 0.5rem;
+}
+
+.pipeline-step:not(:last-child)::before,
+.pipeline-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 21px;
+  left: 44px;
+  right: 0;
+  height: 2px;
+  background-color: var(--border-medium);
+}
+
+.pipeline-step:not(:last-child)::after {
+  background-color: var(--accent-secondary);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: pipeline-line var(--cycle) linear infinite;
+  animation-delay: calc(var(--step) * 1.1s);
+}
+
+.pipeline-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-medium);
+  color: var(--text-accent);
+  margin-bottom: 0.75rem;
+  animation: pipeline-node var(--cycle) linear infinite;
+  animation-delay: calc(var(--step) * 1.1s);
+}
+
+.pipeline-name {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.pipeline-detail {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+@keyframes pipeline-node {
+  0%, 82%, 100% { border-color: var(--border-medium); color: var(--text-accent); }
+  4%, 74% { border-color: var(--accent-secondary); color: var(--accent-secondary); }
+}
+
+@keyframes pipeline-line {
+  0%, 3% { transform: scaleX(0); opacity: 1; }
+  15%, 74% { transform: scaleX(1); opacity: 1; }
+  82%, 100% { transform: scaleX(1); opacity: 0; }
+}
+
+@media (max-width: 640px) {
+  .pipeline-step {
+    padding-right: 0;
+  }
+  .pipeline-name {
+    font-size: 0.875rem;
+  }
+  .pipeline-detail {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   NETWORK BACKDROP (dark theme)
+   ========================================================================== */
+
+.network-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 75% at 82% 0%, color-mix(in srgb, var(--accent-primary) 24%, transparent), transparent 70%),
+    radial-gradient(75% 65% at 0% 100%, color-mix(in srgb, var(--accent-secondary) 13%, transparent), transparent 70%);
+}
+
+[data-theme="light"] .network-backdrop {
+  display: none;
+}
+
+.network-backdrop svg {
+  /* Full strength in the page margins, faint where text and cards sit. */
+  --gutter: max(0px, calc(50% - var(--max-width) / 2));
+  --fade: linear-gradient(90deg,
+    #000 calc(var(--gutter) - 30px), rgba(0, 0, 0, 0.28) calc(var(--gutter) + 30px),
+    rgba(0, 0, 0, 0.28) calc(100% - var(--gutter) - 30px), #000 calc(100% - var(--gutter) + 30px));
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+}
+
+.network-route {
+  stroke: var(--text-accent);
+  stroke-opacity: 0.32;
+  stroke-width: 1.5;
+}
+
+.network-node {
+  fill: var(--bg-main);
+  stroke: var(--text-accent);
+  stroke-opacity: 0.7;
+  stroke-width: 1.5;
+}
+
+.network-signal {
+  stroke: var(--accent-secondary);
+  stroke-opacity: 0.75;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 5 105;
+  stroke-dashoffset: 5;
+  animation: network-signal linear infinite;
+}
+
+@keyframes network-signal {
+  to { stroke-dashoffset: -105; }
 }
 
 /* ==========================================================================

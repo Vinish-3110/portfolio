@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState, useSyncExternalStore } from 'r
 import dynamic from 'next/dynamic';
 import { MotionConfig } from 'framer-motion';
 import ScrollProgress from '@/components/common/ScrollProgress';
+import NetworkBackdrop from '@/components/common/NetworkBackdrop';
 import CustomCursor from '@/components/common/CustomCursor';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
@@ -83,6 +84,7 @@ export default function HomeClient({
       <MotionConfig reducedMotion="user">
         <div className="intro-cover" aria-hidden="true" />
         <div className="portfolio-app">
+          <NetworkBackdrop />
           {wantsIntro && !introDone && <HyperspeedLoader onComplete={finishIntro} />}
 
           <ScrollProgress />

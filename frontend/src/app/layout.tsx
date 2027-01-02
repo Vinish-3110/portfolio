@@ -19,7 +19,7 @@ const firaCode = Fira_Code({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#08090d",
+  themeColor: "#0b1524",
   width: "device-width",
   initialScale: 1,
 };

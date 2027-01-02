@@ -1,7 +1,7 @@
 require('dotenv').config();
 
-// Adds the DevOps projects, skills and wording to a database that already has content.
-// Unlike seeder.js it deletes nothing, and it only replaces text that is still the old
+// Adds the DevOps projects, skills, wording and navy dark theme to a database that already has content.
+// Unlike seeder.js it deletes nothing, and it only replaces text and colors that are still the old
 // default, so edits made in the admin panel are kept. Safe to run more than once.
 const { pool, connectDB } = require('./config/db');
 const Project = require('./models/Project');
@@ -38,6 +38,19 @@ const OLD_COPY = {
     'Carefully chosen tools and frameworks engineered for developer ergonomics, scale, and high-performance user interfaces.',
   contactBody:
     'Whether you are looking to build a high-performance web application, scale your backend services, or add a frontend specialist to your team — my inbox is open.',
+};
+
+const OLD_COLORS = {
+  background: '#08090d',
+  surface: '#0f1118',
+  elevated: '#161924',
+  text: '#f8fafc',
+  secondary: '#94a3b8',
+  muted: '#8290a6',
+  textAccent: '#818cf8',
+  accent: '#6366f1',
+  accentSecondary: '#06b6d4',
+  success: '#10b981',
 };
 
 const replaceOldDefaults = (target, oldValues, newValues, label) => {
@@ -80,6 +93,9 @@ const run = async () => {
     }
     if (profile.site_settings?.copy) {
       replaceOldDefaults(profile.site_settings.copy, OLD_COPY, DEFAULT_SITE_SETTINGS.copy, 'copy');
+    }
+    if (profile.site_settings?.colors) {
+      replaceOldDefaults(profile.site_settings.colors, OLD_COLORS, DEFAULT_SITE_SETTINGS.colors, 'colors');
     }
     await Profile.save(profile);
   }

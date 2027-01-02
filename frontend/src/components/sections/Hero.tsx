@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Terminal, ArrowDown, Activity } from 'lucide-react';
 import MagneticButton from '@/components/common/MagneticButton';
+import HeroPipeline from './HeroPipeline';
 import { API_URL } from '@/lib/api';
 import { useSiteCopy } from '@/components/SiteSettings';
 
@@ -168,6 +169,8 @@ export default function Hero({ content, techs }: { content?: HeroContent; techs:
             </div>
           </motion.div>
         </div>
+
+        <HeroPipeline />
       </div>
     </section>
   );

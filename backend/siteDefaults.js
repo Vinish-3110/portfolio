@@ -39,16 +39,16 @@ const publicAssetUrl = (pathname) => {
 };
 
 const DEFAULT_PALETTE = {
-  background: '#08090d',
-  surface: '#0f1118',
-  elevated: '#161924',
-  text: '#f8fafc',
-  secondary: '#94a3b8',
-  muted: '#8290a6',
-  textAccent: '#818cf8',
-  accent: '#6366f1',
-  accentSecondary: '#06b6d4',
-  success: '#10b981',
+  background: '#0b1524',
+  surface: '#122036',
+  elevated: '#1a2c47',
+  text: '#f1f6fc',
+  secondary: '#a9bbd1',
+  muted: '#8a9fb9',
+  textAccent: '#7cc4ff',
+  accent: '#3b82f6',
+  accentSecondary: '#2dd4bf',
+  success: '#34d399',
 };
 
 const DEFAULT_LIGHT_PALETTE = {

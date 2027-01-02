@@ -16,12 +16,12 @@ export default function OpenGraphImage() {
           flexDirection: 'column',
           justifyContent: 'center',
           padding: 80,
-          background: 'linear-gradient(135deg, #08090d 55%, #312e81 100%)',
+          background: 'linear-gradient(135deg, #0b1524 55%, #1d4ed8 100%)',
           color: '#f8fafc',
         }}
       >
         <div style={{ fontSize: 84, letterSpacing: -2 }}>Vinish Purohit</div>
-        <div style={{ fontSize: 42, color: '#a5b4fc', marginTop: 16 }}>Full-Stack Web Developer & DevOps</div>
+        <div style={{ fontSize: 42, color: '#7cc4ff', marginTop: 16 }}>Full-Stack Web Developer & DevOps</div>
         <div style={{ fontSize: 30, color: '#94a3b8', marginTop: 40 }}>Next.js · Node.js · Python · Docker · AWS · CI/CD</div>
         <div style={{ fontSize: 28, color: '#94a3b8', marginTop: 70 }}>{new URL(SITE_URL).host}</div>
       </div>
