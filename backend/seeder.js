@@ -8,6 +8,7 @@ const Skill = require('./models/Skill');
 const Experience = require('./models/Experience');
 const Profile = require('./models/Profile');
 const { DEFAULT_PROFILE } = require('./siteDefaults');
+const { devopsProjects, devopsSkills } = require('./devopsContent');
 
 const projects = [
   {
@@ -70,6 +71,7 @@ const projects = [
     isFeatured: true,
     showGithub: true,
   },
+  ...devopsProjects,
 ];
 
 const skills = [
@@ -97,6 +99,7 @@ const skills = [
   { name: 'CI / CD Pipelines', level: 'Proficient', focus: 'Automated linting, Test suites, Cloud deployments', category: 'devops' },
   { name: 'AWS S3', level: 'Proficient', focus: 'Presigned upload URLs, Asset storage, IAM access', category: 'devops' },
   { name: 'Vercel / Cloud Platforms', level: 'Advanced', focus: 'Edge middleware, DNS configuration, Deploy previews', category: 'devops' },
+  ...devopsSkills,
 ];
 
 const experiences = [

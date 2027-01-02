@@ -3,7 +3,6 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ExternalLink } from 'lucide-react';
-import { GithubIcon } from '@/components/common/Icons';
 import { ProjectView } from '@/lib/api';
 import ProjectImage from '@/components/common/ProjectImage';
 import MagneticButton from '@/components/common/MagneticButton';
@@ -100,8 +99,8 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             {project.description[0] && <p className="modal-subtitle">{project.description[0]}</p>}
 
             {/* Quick CTAs */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '2rem' }}>
-              {project.links?.live && (
+            {project.links?.live && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '2rem' }}>
                 <MagneticButton
                   as="a"
                   href={project.links.live}
@@ -112,20 +111,8 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                   <span>{copy.projectLivePreview}</span>
                   <ExternalLink size={14} />
                 </MagneticButton>
-              )}
-              {project.links?.github && (
-                <MagneticButton
-                  as="a"
-                  href={project.links.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-secondary btn-sm"
-                >
-                  <span>{copy.projectSource}</span>
-                  <GithubIcon size={14} />
-                </MagneticButton>
-              )}
-            </div>
+              </div>
+            )}
 
             {project.description.length > 1 && (
               <ul className="modal-bullets">

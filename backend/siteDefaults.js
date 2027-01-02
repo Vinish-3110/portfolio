@@ -1,17 +1,17 @@
 const DEFAULT_PROFILE = {
   display_name: 'VINISH',
   availability: 'AVAILABLE',
-  role_badge: 'WEB DEVELOPER • 2+ YEARS PROFESSIONAL EXP',
+  role_badge: 'FULL-STACK WEB DEVELOPER & DEVOPS • 2+ YEARS PROFESSIONAL EXP',
   headline_before: 'Building modern',
   headline_highlight: 'digital experiences',
   headline_after: '& scalable web apps.',
   hero_description:
-    'Engineering high-performance web products with Next.js, React, Node.js, and Python. Focused on fluid 60fps micro-interactions, clean system architecture, and accessible user interfaces.',
-  about_heading: 'I build scalable, interactive, and user-focused web experiences.',
+    'Building web products with Next.js, React, Node.js, and Python, and shipping them with Docker, AWS, and CI/CD pipelines. Focused on clean system architecture, reliable deployments, and accessible user interfaces.',
+  about_heading: 'I build scalable web applications and the pipelines that ship them.',
   about_paragraphs: [
-    'I am a Web Developer with 2+ years of professional engineering experience, specializing in the modern JavaScript and Python ecosystems. My focus is at the intersection of robust system design and delightful, polished user interfaces.',
+    'I am a Full-Stack Web Developer with 2+ years of professional engineering experience across the modern JavaScript and Python ecosystems, and I take my work through to deployment. My focus is at the intersection of robust system design, dependable delivery, and polished user interfaces.',
     'Over the past two years, I have architected high-performance frontends with Next.js and React, built resilient Node.js and Python (FastAPI/Django) microservices, and engineered data pipelines with PostgreSQL, MongoDB, and Redis.',
-    'I care deeply about software craftsmanship: zero layout shifts, accessible semantic HTML, modular component architecture, and fluid transitions that make digital products feel alive without compromising speed.',
+    'On the DevOps side, I containerise applications with Docker, build GitLab CI/CD pipelines that check, test, and deploy every change, and run staging environments on AWS EC2. I care about craftsmanship at both ends: accessible, fast interfaces and releases that are repeatable.',
   ],
   stats: [
     { value: '2+', label: 'Years Experience', sub: 'Production software engineering' },
@@ -24,9 +24,9 @@ const DEFAULT_PROFILE = {
   linkedin: 'https://www.linkedin.com/in/vinishpurohit',
   github: 'https://github.com/Vinish-3110',
   engineer_name: 'Vinish Purohit',
-  discipline: 'Frontend Architecture & Full-Stack',
+  discipline: 'Full-Stack Development & DevOps',
   experience_label: '2+ Years Production Grade',
-  core_focus: 'SSR, App Router, REST APIs, Micro-interactions',
+  core_focus: 'Next.js, REST APIs, Docker, AWS, CI/CD',
   theme_color: '#b87af0',
 };
 
@@ -90,8 +90,8 @@ const DEFAULT_SITE_SETTINGS = {
     ],
   },
   copy: {
-    seoTitle: 'Vinish Purohit — Web Developer & Frontend Engineer (2+ Years)',
-    seoDescription: 'Portfolio of Vinish Purohit, a Web Developer with 2+ years of professional experience specializing in Next.js, React, Node.js, TypeScript, Python, and modern modular architectures.',
+    seoTitle: 'Vinish Purohit — Full-Stack Web Developer & DevOps (2+ Years)',
+    seoDescription: 'Portfolio of Vinish Purohit, a Full-Stack Web Developer with 2+ years of professional experience in Next.js, React, Node.js, and Python, plus DevOps with Docker, AWS, and CI/CD pipelines.',
     navAbout: 'About',
     navStack: 'Stack',
     navExperience: 'Experience',
@@ -115,7 +115,7 @@ const DEFAULT_SITE_SETTINGS = {
     aboutTimeline: 'View Career Timeline',
     skillsTag: 'CAPABILITIES / 02',
     skillsHeading: 'Full-spectrum engineering stack.',
-    skillsSub: 'Carefully chosen tools and frameworks engineered for developer ergonomics, scale, and high-performance user interfaces.',
+    skillsSub: 'Tools and frameworks I use to build, test, containerise, and deploy web applications.',
     skillsAll: 'All Stack',
     skillsFrontend: 'Frontend Architecture',
     skillsBackend: 'Backend & Services',
@@ -137,7 +137,7 @@ const DEFAULT_SITE_SETTINGS = {
     contactTag: 'GET IN TOUCH / 05',
     contactHeading: 'Have an idea?',
     contactHighlight: "Let's build something great.",
-    contactBody: 'Whether you are looking to build a high-performance web application, scale your backend services, or add a frontend specialist to your team — my inbox is open.',
+    contactBody: 'Whether you are looking to build a web application, scale your backend services, or set up Docker, AWS, and CI/CD for your team — my inbox is open.',
     contactName: 'YOUR NAME',
     contactEmail: 'YOUR EMAIL',
     contactMessage: 'MESSAGE',

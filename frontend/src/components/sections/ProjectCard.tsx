@@ -3,7 +3,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ExternalLink, Sparkles } from 'lucide-react';
-import { GithubIcon } from '@/components/common/Icons';
 import { ProjectView } from '@/lib/api';
 import ProjectImage from '@/components/common/ProjectImage';
 import MagneticButton from '@/components/common/MagneticButton';
@@ -95,19 +94,6 @@ export default function ProjectCard({ project, index, onOpenModal }: ProjectCard
             >
               <span>{copy.projectLive}</span>
               <ExternalLink size={13} />
-            </MagneticButton>
-          )}
-
-          {project.links?.github && (
-            <MagneticButton
-              as="a"
-              href={project.links.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-secondary btn-sm"
-            >
-              <span>{copy.projectCode}</span>
-              <GithubIcon size={13} />
             </MagneticButton>
           )}
         </div>

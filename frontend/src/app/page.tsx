@@ -42,7 +42,7 @@ export default async function Home() {
     '@type': 'Person',
     name: profile.engineer_name || profile.display_name,
     url: SITE_URL,
-    jobTitle: 'Web Developer',
+    jobTitle: 'Full-Stack Web Developer & DevOps',
     description: profile.site_settings?.copy?.seoDescription || profile.hero_description,
     sameAs: [profile.github, profile.linkedin].filter(Boolean),
     knowsAbout: data.skills.map((skill) => skill.name),
